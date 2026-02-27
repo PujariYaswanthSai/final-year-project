@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}What-If Analysis - TalentSelect Pro{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-900">What-If Simulation</h1>
+        <p class="mt-2 text-sm text-gray-600">Test how changing a single feature alters the hiring recommendation.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white shadow rounded-lg p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Run Simulation</h2>
+            <form id="whatIfForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Candidate ID</label>
+                    <input type="number" id="candidate_id" min="1" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Feature</label>
+                    <select id="feature_name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                        <option value="experience_years">Experience Years</option>
+                        <option value="education_level">Education Level</option>
+                        <option value="technical_skills_score">Technical Skills</option>
+                        <option value="communication_score">Communication</option>
+                        <option value="leadership_score">Leadership</option>
+                        <option value="previous_companies">Previous Companies</option>
+                        <option value="certifications">Certifications</option>
+                        <option value="projects_completed">Projects Completed</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">New Value</label>
+                    <input type="number" step="0.1" id="new_value" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Model</label>
+                    <select id="model_name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border">
+                        <option value="random_forest">Random Forest</option>
+                        <option value="gradient_boosting">Gradient Boosting</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-2 px-4 rounded-md text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700">Run What-If</button>
+            </form>
+        </div>
+
+        <div class="bg-white shadow rounded-lg p-6" id="resultsPanel">
+            <div id="placeholder" class="text-center text-gray-500 py-10">Run a what-if simulation to view results.</div>
+            <div id="results" class="hidden space-y-4 text-sm"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const form = document.getElementById('whatIfForm');
+const results = document.getElementById('results');
+const placeholder = document.getElementById('placeholder');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+        feature_name: document.getElementById('feature_name').value,
+        new_value: parseFloat(document.getElementById('new_value').value),
+        model_name: document.getElementById('model_name').value
+    };
+    const candidateId = document.getElementById('candidate_id').value;
+    try {
+        const resp = await fetch(`${API_BASE}/whatif/${candidateId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (!data.success) {
+            showNotification(data.message || 'What-if simulation failed', 'error');
+            return;
+        }
+        renderResults(data.data);
+        placeholder.classList.add('hidden');
+        results.classList.remove('hidden');
+        showNotification('What-if simulation completed', 'success');
+    } catch (err) {
+        console.error(err);
+        showNotification('What-if simulation failed', 'error');
+    }
+});
+
+function renderResults(data) {
+    const delta = data.probability_change || 0;
+    const direction = delta >= 0 ? 'text-green-700' : 'text-red-700';
+    results.innerHTML = `
+        <div class="p-3 bg-gray-50 rounded border border-gray-200">
+            <div class="text-sm font-semibold text-gray-800">Feature Changed</div>
+            <div class="text-xs text-gray-600">${data.feature_changed} : ${data.original_value} → ${data.new_value}</div>
+        </div>
+        <div class="p-3 bg-gray-50 rounded border border-gray-200">
+            <div class="text-sm font-semibold text-gray-800">Acceptance Probability</div>
+            <div class="text-xs text-gray-600">Original: ${formatPercent(data.original_prediction.probability_accept || 0)}</div>
+            <div class="text-xs text-gray-600">Modified: ${formatPercent(data.modified_prediction.probability_accept || 0)}</div>
+            <div class="text-sm font-bold ${direction}">Change: ${(delta * 100).toFixed(2)}%</div>
+        </div>
+        <div class="p-3 bg-gray-50 rounded border border-gray-200">
+            <div class="text-sm font-semibold text-gray-800">Impact</div>
+            <div class="text-xs text-gray-700">${data.impact_assessment}</div>
+        </div>
+    `;
+}
+</script>
+{% endblock %}

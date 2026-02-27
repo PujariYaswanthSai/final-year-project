@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Fairness - TalentSelect Pro{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-6 flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Fairness & Bias Analysis</h1>
+            <p class="mt-2 text-sm text-gray-600">Evaluate disparate impact and selection rates (80% rule).</p>
+        </div>
+        <button id="runFairness" class="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700">Run Analysis</button>
+    </div>
+
+    <div id="fairnessResults" class="grid grid-cols-1 lg:grid-cols-2 gap-6 hidden">
+        <div class="bg-white shadow rounded-lg p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-3">Selection Rates</h3>
+            <div id="selectionRates" class="space-y-3 text-sm"></div>
+        </div>
+        <div class="bg-white shadow rounded-lg p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-3">Disparate Impact (80% Rule)</h3>
+            <div id="disparateImpact" class="space-y-3 text-sm"></div>
+        </div>
+    </div>
+
+    <div id="placeholder" class="text-center text-gray-500 py-12">Click "Run Analysis" to compute fairness metrics.</div>
+</div>
+
+<script>
+const runFairness = document.getElementById('runFairness');
+const fairnessResults = document.getElementById('fairnessResults');
+const selectionRates = document.getElementById('selectionRates');
+const disparateImpact = document.getElementById('disparateImpact');
+const placeholder = document.getElementById('placeholder');
+
+runFairness.addEventListener('click', async () => {
+    try {
+        const resp = await fetch(`${API_BASE}/fairness/analyze`);
+        const data = await resp.json();
+        if (!data.success) {
+            showNotification(data.message || 'Fairness analysis failed', 'error');
+            return;
+        }
+        renderSelectionRates(data.data.selection_rates);
+        renderDisparateImpact(data.data.disparate_impact);
+        placeholder.classList.add('hidden');
+        fairnessResults.classList.remove('hidden');
+        showNotification('Fairness analysis completed', 'success');
+    } catch (err) {
+        console.error(err);
+        showNotification('Fairness analysis failed', 'error');
+    }
+});
+
+function renderSelectionRates(rates) {
+    selectionRates.innerHTML = '';
+    const overall = rates.overall || {};
+    selectionRates.innerHTML += cardRow('Overall', overall.rate, overall.selected, overall.total);
+
+    const exp = rates.by_experience || {};
+    Object.keys(exp).forEach(key => {
+        const g = exp[key];
+        selectionRates.innerHTML += cardRow(`Experience: ${key}`, g.rate, g.selected, g.total);
+    });
+
+    const edu = rates.by_education || {};
+    Object.keys(edu).forEach(key => {
+        const g = edu[key];
+        selectionRates.innerHTML += cardRow(`Education: ${key}`, g.rate, g.selected, g.total);
+    });
+}
+
+function cardRow(label, rate, selected, total) {
+    return `
+        <div class="p-3 bg-gray-50 rounded border border-gray-200 flex justify-between">
+            <div>
+                <div class="text-sm font-semibold text-gray-800">${label}</div>
+                <div class="text-xs text-gray-500">Selected ${selected || 0} / ${total || 0}</div>
+            </div>
+            <div class="text-sm font-bold text-indigo-600">${formatPercent(rate || 0)}</div>
+        </div>
+    `;
+}
+
+function renderDisparateImpact(di) {
+    disparateImpact.innerHTML = '';
+    ['experience', 'education'].forEach(dim => {
+        const data = di[dim] || {};
+        const title = dim === 'experience' ? 'Experience Groups' : 'Education Groups';
+        const section = document.createElement('div');
+        section.innerHTML = `<div class="text-sm font-semibold text-gray-800 mb-1">${title}</div>`;
+        Object.keys(data).forEach(group => {
+            const g = data[group];
+            if (!g) return;
+            const passes = g.passes_80_rule ? 'text-green-700 bg-green-50 border-green-200' : 'text-red-700 bg-red-50 border-red-200';
+            const row = document.createElement('div');
+            row.className = `p-3 rounded border ${passes} flex justify-between`;
+            row.innerHTML = `
+                <div>
+                    <div class="text-sm font-semibold">${group}</div>
+                    <div class="text-xs">Selection: ${formatPercent(g.selection_rate || 0)}</div>
+                </div>
+                <div class="text-right text-sm font-bold">DI: ${(g.disparate_impact_ratio || 0).toFixed(2)}</div>
+            `;
+            section.appendChild(row);
+        });
+        disparateImpact.appendChild(section);
+    });
+}
+</script>
+{% endblock %}

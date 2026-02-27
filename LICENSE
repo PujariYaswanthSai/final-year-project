@@ -1,0 +1,88 @@
+ACADEMIC PROJECT LICENSE
+
+Copyright (c) 2025 [Student Name]
+
+This project has been developed as a Final Year Engineering Project for academic purposes.
+
+TERMS AND CONDITIONS:
+
+1. EDUCATIONAL USE:
+   This project is developed for educational and research purposes as part of a 
+   final year engineering curriculum.
+
+2. ACADEMIC INTEGRITY:
+   - This project must be submitted with proper attribution
+   - Students using this as reference must cite appropriately
+   - Direct copying without understanding is academic misconduct
+   - All external libraries and frameworks retain their original licenses
+
+3. PERMITTED USE:
+   - Educational institutions for teaching purposes
+   - Students for learning and reference
+   - Research purposes with proper citation
+   - Personal learning and skill development
+
+4. RESTRICTIONS:
+   - Commercial use requires explicit permission
+   - Distribution must include this license
+   - Modifications must be documented
+   - Cannot be used to mislead academic institutions
+
+5. ATTRIBUTION:
+   When using or referencing this project, please cite as:
+   
+   [Student Name] (2025). TalentSelect Pro: An Explainable and Fair AI-Based 
+   Recruitment Decision Support System. Final Year Engineering Project, 
+   [Institution Name].
+
+6. DISCLAIMER:
+   This software is provided "as is", without warranty of any kind, express or 
+   implied, including but not limited to the warranties of merchantability, 
+   fitness for a particular purpose and noninfringement. The system is a 
+   decision support tool and should not be used as the sole basis for hiring 
+   decisions.
+
+7. THIRD-PARTY LICENSES:
+   This project uses the following open-source libraries with their respective licenses:
+   - Flask (BSD License)
+   - scikit-learn (BSD License)
+   - SHAP (MIT License)
+   - spaCy (MIT License)
+   - pandas (BSD License)
+   - numpy (BSD License)
+   - Tailwind CSS (MIT License)
+   - Chart.js (MIT License)
+
+8. INSTITUTIONAL RIGHTS:
+   The submitting institution retains rights to this project as per their 
+   academic policies regarding student work.
+
+9. ETHICAL USE:
+   Users of this system must:
+   - Ensure compliance with local employment laws
+   - Respect privacy and data protection regulations
+   - Not use the system to discriminate
+   - Maintain transparency in AI-assisted decisions
+   - Provide human oversight
+
+10. MODIFICATIONS:
+    Modifications and improvements are encouraged for learning purposes but must:
+    - Maintain this license
+    - Document changes
+    - Not claim original authorship of unmodified portions
+
+For permissions beyond the scope of this license, contact: [Your Email]
+
+---
+
+ACKNOWLEDGMENTS:
+
+This project acknowledges:
+- Academic supervisor and guides for their mentorship
+- The institution for providing resources
+- Open-source community for excellent libraries
+- Researchers whose work informed this project
+
+---
+
+Last Updated: December 29, 2025
